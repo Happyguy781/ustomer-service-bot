@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Playroom - Game Contests</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Playroom home"><span class="brand-mark">P</span>PLAYROOM<span class="brand-dot">.</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#contests">Contests</a>
+      <a href="#leaderboard">Leaderboard</a>
+    </nav>
+    <button class="admin-trigger" id="admin-open" type="button"><span aria-hidden="true">⌘</span> Admin</button>
+  </header>
+
+  <main id="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> THE ARCADE IS OPEN</p>
+        <h1 id="hero-title">Play for the<br><span>high score.</span></h1>
+        <p class="hero-description">Jump into a contest, challenge the room, and put your name on the board.</p>
+        <a class="button button-dark" href="#contests">Find your next game <span aria-hidden="true">↘</span></a>
+        <div class="hero-stats"><span><strong id="event-count">0</strong> OPEN CONTESTS</span><i></i><span>ALL SKILL LEVELS</span></div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Illustration of a colorful arcade cabinet">
+        <div class="art-label">INSERT<br>COIN <span>↘</span></div>
+        <div class="arcade-machine" aria-hidden="true">
+          <div class="machine-top"><span>PLAYROOM</span><b>✳</b></div>
+          <div class="machine-screen"><span class="screen-pixel">PIXEL<br>RUSH</span><span class="screen-score">HI 0098</span></div>
+          <div class="machine-controls"><span class="joystick"></span><i></i><i></i><i></i></div>
+          <div class="machine-speakers"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="art-index">001 / PLAYROOM ARCADE</div>
+      </div>
+    </section>
+
+    <section class="contest-section section-wrap" id="contests">
+      <div class="section-heading">
+        <div><p class="eyebrow">PICK YOUR BATTLE</p><h2>Open contests<span class="heading-count" id="heading-count">(0)</span></h2></div>
+        <p class="section-note">Sign up, then play right here.<br>May the best score win.</p>
+      </div>
+      <div class="contest-grid" id="contest-list" aria-live="polite"></div>
+    </section>
+
+    <section class="leaderboard-section" id="leaderboard">
+      <div class="section-wrap leaderboard-inner">
+        <div class="leaderboard-title"><p class="eyebrow">THE ONES TO BEAT</p><h2>Scoreboard<span class="heading-star">✳</span></h2></div>
+        <div class="scoreboard" id="scoreboard" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="game-section section-wrap" id="game-section" hidden>
+      <div class="game-heading">
+        <div><p class="eyebrow">NOW PLAYING</p><h2 id="game-title">Click Dash</h2></div>
+        <button class="text-button" id="close-game" type="button">Close game <span aria-hidden="true">×</span></button>
+      </div>
+      <div class="game-board" id="game-board">
+        <div class="game-hud"><span>TIME <strong id="game-time">20</strong></span><span>SCORE <strong id="game-score">0</strong></span></div>
+        <div class="game-intro" id="game-intro"><span class="game-spark" aria-hidden="true">✳</span><h3>Ready, player?</h3><p>Hit as many targets as you can before time runs out.</p><button class="button button-lime" id="start-game" type="button">Start round <span aria-hidden="true">→</span></button></div>
+        <button class="target" id="game-target" type="button" aria-label="Hit target" hidden>+</button>
+        <div class="game-result" id="game-result" hidden><p class="eyebrow">ROUND COMPLETE</p><h3 id="result-score">0 hits</h3><p id="result-copy"></p><button class="button button-lime" id="play-again" type="button">Play again <span aria-hidden="true">↻</span></button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">P</span>PLAYROOM<span class="brand-dot">.</span></a><span>GOOD GAMES. GOOD SPORT.</span><span>© 2026 PLAYROOM ARCADE</span></footer>
+
+  <dialog class="dialog" id="signup-dialog" aria-labelledby="signup-title">
+    <form class="dialog-content" id="signup-form">
+      <button class="dialog-close" type="button" data-close="signup-dialog" aria-label="Close">×</button>
+      <p class="eyebrow">GET IN THE GAME</p><h2 id="signup-title">Join contest</h2>
+      <p class="form-context" id="signup-event-name"></p>
+      <label for="player-name">Your name</label><input id="player-name" name="name" autocomplete="name" required maxlength="40" placeholder="Alex Player">
+      <label for="player-email">Email address</label><input id="player-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="alex@example.com">
+      <button class="button button-dark form-submit" type="submit">Register <span aria-hidden="true">→</span></button>
+      <p class="form-message" id="signup-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog class="dialog admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
+    <div class="dialog-content">
+      <button class="dialog-close" type="button" data-close="admin-dialog" aria-label="Close">×</button>
+      <div id="admin-login-view"><p class="eyebrow">ARCADE STAFF</p><h2 id="admin-title">Admin portal</h2><p class="form-context">Sign in to manage contests.</p>
+        <form id="admin-login-form"><label for="admin-password">Admin password</label><input id="admin-password" type="password" autocomplete="current-password" required><button class="button button-dark form-submit" type="submit">Sign in <span aria-hidden="true">→</span></button><p class="form-message" id="admin-message" role="status"></p></form>
+      </div>
+      <div id="admin-manage-view" hidden><p class="eyebrow">ARCADE STAFF</p><div class="admin-heading"><h2 id="admin-title-manage">Manage contests</h2><button class="text-button" id="admin-logout" type="button">Log out ↗</button></div>
+        <form id="event-form" class="event-form"><label for="event-name">Contest name</label><input id="event-name" required maxlength="60" placeholder="Friday Night Showdown"><div class="form-row"><div><label for="event-game">Game</label><input id="event-game" required maxlength="40" placeholder="Click Dash"></div><div><label for="event-date">Date</label><input id="event-date" type="date" required></div></div><label for="event-prize">Prize</label><input id="event-prize" required maxlength="60" placeholder="Arcade champion badge"><button class="button button-dark form-submit" type="submit">Add contest <span aria-hidden="true">+</span></button></form>
+        <div class="admin-events" id="admin-events"></div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
