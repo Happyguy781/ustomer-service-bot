@@ -13,7 +13,7 @@
     <a class="brand" href="#home" aria-label="Playroom home"><span class="brand-mark">P</span>PLAYROOM<span class="brand-dot">.</span></a>
     <nav class="main-nav" aria-label="Main navigation">
       <a href="#contests">Contests</a>
-      <a href="#leaderboard">Leaderboard</a>
+      <a href="#how-it-works">How it works</a>
     </nav>
     <button class="admin-trigger" id="admin-open" type="button"><span aria-hidden="true">⌘</span> Admin</button>
   </header>
@@ -21,49 +21,40 @@
   <main id="home">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot"></span> THE ARCADE IS OPEN</p>
-        <h1 id="hero-title">Play for the<br><span>high score.</span></h1>
-        <p class="hero-description">Jump into a contest, challenge the room, and put your name on the board.</p>
-        <a class="button button-dark" href="#contests">Find your next game <span aria-hidden="true">↘</span></a>
-        <div class="hero-stats"><span><strong id="event-count">0</strong> OPEN CONTESTS</span><i></i><span>ALL SKILL LEVELS</span></div>
+        <p class="eyebrow"><span class="live-dot"></span> COMMUNITY TOURNAMENTS</p>
+        <h1 id="hero-title">Meet your<br><span>next matchup.</span></h1>
+        <p class="hero-description">Find community contests for Roblox, Minecraft, Valorant, and more. Sign up, then play on your own platform.</p>
+        <a class="button button-dark" href="#contests">Browse contests <span aria-hidden="true">↘</span></a>
+        <div class="hero-stats"><span><strong id="event-count">0</strong> OPEN CONTESTS</span><i></i><span>PLAY ON YOUR PLATFORM</span></div>
       </div>
-      <div class="hero-art" role="img" aria-label="Illustration of a colorful arcade cabinet">
-        <div class="art-label">INSERT<br>COIN <span>↘</span></div>
-        <div class="arcade-machine" aria-hidden="true">
-          <div class="machine-top"><span>PLAYROOM</span><b>✳</b></div>
-          <div class="machine-screen"><span class="screen-pixel">PIXEL<br>RUSH</span><span class="screen-score">HI 0098</span></div>
-          <div class="machine-controls"><span class="joystick"></span><i></i><i></i><i></i></div>
-          <div class="machine-speakers"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hero-art" role="img" aria-label="Featured community tournament lineup">
+        <div class="art-label">PLAY TOGETHER<br>COMPETE ANYWHERE</div>
+        <div class="tournament-board" aria-hidden="true">
+          <div class="tournament-top"><span>COMMUNITY LINEUP</span><span class="tournament-live">OPEN ENTRY</span></div>
+          <div class="tournament-match"><b>RB</b><span>ROBLOX<small>OBBY CHALLENGE</small></span><strong>01</strong></div>
+          <div class="tournament-match"><b>MC</b><span>MINECRAFT<small>BUILD BATTLE</small></span><strong>02</strong></div>
+          <div class="tournament-match"><b>VA</b><span>VALORANT<small>5V5 SCRIM</small></span><strong>03</strong></div>
         </div>
-        <div class="art-index">001 / PLAYROOM ARCADE</div>
+        <div class="art-index">SIGN UP HERE · PLAY IN-GAME</div>
       </div>
     </section>
 
     <section class="contest-section section-wrap" id="contests">
       <div class="section-heading">
         <div><p class="eyebrow">PICK YOUR BATTLE</p><h2>Open contests<span class="heading-count" id="heading-count">(0)</span></h2></div>
-        <p class="section-note">Sign up, then play right here.<br>May the best score win.</p>
+        <p class="section-note">Register with Gmail and your in-game name.<br>Event details are provided by the host.</p>
       </div>
       <div class="contest-grid" id="contest-list" aria-live="polite"></div>
     </section>
 
-    <section class="leaderboard-section" id="leaderboard">
-      <div class="section-wrap leaderboard-inner">
-        <div class="leaderboard-title"><p class="eyebrow">THE ONES TO BEAT</p><h2>Scoreboard<span class="heading-star">✳</span></h2></div>
-        <div class="scoreboard" id="scoreboard" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="game-section section-wrap" id="game-section" hidden>
-      <div class="game-heading">
-        <div><p class="eyebrow">NOW PLAYING</p><h2 id="game-title">Click Dash</h2></div>
-        <button class="text-button" id="close-game" type="button">Close game <span aria-hidden="true">×</span></button>
-      </div>
-      <div class="game-board" id="game-board">
-        <div class="game-hud"><span>TIME <strong id="game-time">20</strong></span><span>SCORE <strong id="game-score">0</strong></span></div>
-        <div class="game-intro" id="game-intro"><span class="game-spark" aria-hidden="true">✳</span><h3>Ready, player?</h3><p>Hit as many targets as you can before time runs out.</p><button class="button button-lime" id="start-game" type="button">Start round <span aria-hidden="true">→</span></button></div>
-        <button class="target" id="game-target" type="button" aria-label="Hit target" hidden>+</button>
-        <div class="game-result" id="game-result" hidden><p class="eyebrow">ROUND COMPLETE</p><h3 id="result-score">0 hits</h3><p id="result-copy"></p><button class="button button-lime" id="play-again" type="button">Play again <span aria-hidden="true">↻</span></button></div>
+    <section class="how-section" id="how-it-works">
+      <div class="section-wrap">
+        <div class="how-heading"><p class="eyebrow">FROM SIGN-UP TO GAME TIME</p><h2>How contests work</h2></div>
+        <div class="how-steps">
+          <article class="how-step"><span>01</span><h3>Choose a contest</h3><p>Browse open events by game, format, and date.</p></article>
+          <article class="how-step"><span>02</span><h3>Register your player</h3><p>Use your Gmail address and the in-game username the host can find.</p></article>
+          <article class="how-step"><span>03</span><h3>Join the host</h3><p>Check the event notes for match instructions, then play in Roblox, Minecraft, Valorant, or another listed game.</p></article>
+        </div>
       </div>
     </section>
   </main>
@@ -76,7 +67,8 @@
       <p class="eyebrow">GET IN THE GAME</p><h2 id="signup-title">Join contest</h2>
       <p class="form-context" id="signup-event-name"></p>
       <label for="player-name">Your name</label><input id="player-name" name="name" autocomplete="name" required maxlength="40" placeholder="Alex Player">
-      <label for="player-email">Email address</label><input id="player-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="alex@example.com">
+      <label for="player-email">Gmail address</label><input id="player-email" name="email" type="email" autocomplete="email" required maxlength="120" pattern="[^@\s]+@gmail\.com" title="Enter an address ending in @gmail.com" placeholder="alex@gmail.com">
+      <label for="player-tag">In-game username</label><input id="player-tag" name="gamerTag" required maxlength="40" placeholder="Your player name in this game">
       <button class="button button-dark form-submit" type="submit">Register <span aria-hidden="true">→</span></button>
       <p class="form-message" id="signup-message" role="status"></p>
     </form>
@@ -89,7 +81,15 @@
         <form id="admin-login-form"><label for="admin-password">Admin password</label><input id="admin-password" type="password" autocomplete="current-password" required><button class="button button-dark form-submit" type="submit">Sign in <span aria-hidden="true">→</span></button><p class="form-message" id="admin-message" role="status"></p></form>
       </div>
       <div id="admin-manage-view" hidden><p class="eyebrow">ARCADE STAFF</p><div class="admin-heading"><h2 id="admin-title-manage">Manage contests</h2><button class="text-button" id="admin-logout" type="button">Log out ↗</button></div>
-        <form id="event-form" class="event-form"><label for="event-name">Contest name</label><input id="event-name" required maxlength="60" placeholder="Friday Night Showdown"><div class="form-row"><div><label for="event-game">Game</label><input id="event-game" required maxlength="40" placeholder="Click Dash"></div><div><label for="event-date">Date</label><input id="event-date" type="date" required></div></div><label for="event-prize">Prize</label><input id="event-prize" required maxlength="60" placeholder="Arcade champion badge"><button class="button button-dark form-submit" type="submit">Add contest <span aria-hidden="true">+</span></button></form>
+        <form id="event-form" class="event-form">
+          <label for="event-name">Contest name</label><input id="event-name" name="name" required maxlength="60" placeholder="Friday Night Showdown">
+          <div class="form-row"><div><label for="event-game">Game</label><select id="event-game" name="game" required><option>Roblox</option><option>Minecraft</option><option>Valorant</option><option value="Other">Other</option></select></div><div><label for="event-mode">Format</label><input id="event-mode" name="mode" required maxlength="40" placeholder="5v5, solo, teams"></div></div>
+          <div id="other-game-wrap" hidden><label for="event-other-game">Other game title</label><input id="event-other-game" maxlength="40" placeholder="Enter game title"></div>
+          <div class="form-row"><div><label for="event-date">Date</label><input id="event-date" name="date" type="date" required></div><div><label for="event-time">Start time</label><input id="event-time" name="time" type="time" required></div></div>
+          <label for="event-prize">Prize</label><input id="event-prize" name="prize" required maxlength="60" placeholder="Winner's choice">
+          <label for="event-details">Match instructions</label><textarea id="event-details" name="details" rows="3" maxlength="500" placeholder="Server, lobby, rules, or how the host will contact players"></textarea>
+          <button class="button button-dark form-submit" type="submit">Add contest <span aria-hidden="true">+</span></button>
+        </form>
         <div class="admin-events" id="admin-events"></div>
       </div>
     </div>

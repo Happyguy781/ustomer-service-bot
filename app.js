@@ -1,13 +1,13 @@
 const STORAGE_KEYS = {
-  events: "playroom.events.v1",
-  registrations: "playroom.registrations.v1",
-  scores: "playroom.scores.v1"
+  events: "playroom.events.v2",
+  registrations: "playroom.registrations.v2",
+  playerEmail: "playroom.playerEmail.v1"
 };
 const ADMIN_PASSWORD = "12334";
 const DEFAULT_EVENTS = [
-  { id: "event-neon", name: "Neon Reflex Rally", game: "Click Dash", date: "2026-12-18", prize: "Arcade champion badge" },
-  { id: "event-weekend", name: "Weekend Warm-Up", game: "Click Dash", date: "2026-12-20", prize: "Featured on the scoreboard" },
-  { id: "event-showdown", name: "Winter Showdown", game: "Click Dash", date: "2026-12-27", prize: "The bragging rights" }
+  { id: "event-roblox", name: "Roblox Obby Challenge", game: "Roblox", mode: "Solo speed run", date: "2026-12-18", time: "18:00", prize: "Winner's choice", details: "The host will share the experience link and rules with registered players." },
+  { id: "event-minecraft", name: "Minecraft Build Battle", game: "Minecraft", mode: "Solo build", date: "2026-12-20", time: "17:00", prize: "Featured build", details: "The host will send server details before the event." },
+  { id: "event-valorant", name: "Valorant 5v5 Scrim", game: "Valorant", mode: "5v5 teams", date: "2026-12-27", time: "19:00", prize: "Community champion", details: "Register with your Riot ID. The host will coordinate teams and lobby details." }
 ];
 
 const loadData = (key, fallback) => {
@@ -21,33 +21,34 @@ const loadData = (key, fallback) => {
 
 let events = loadData(STORAGE_KEYS.events, DEFAULT_EVENTS);
 let registrations = loadData(STORAGE_KEYS.registrations, []);
-let scores = loadData(STORAGE_KEYS.scores, []);
+let currentPlayerEmail = localStorage.getItem(STORAGE_KEYS.playerEmail) || "";
 let selectedEventId = null;
-let activeEvent = null;
-let remainingTime = 20;
-let currentScore = 0;
-let gameTimer = null;
 
 const contestList = document.querySelector("#contest-list");
 const signupDialog = document.querySelector("#signup-dialog");
 const adminDialog = document.querySelector("#admin-dialog");
-const gameSection = document.querySelector("#game-section");
-const target = document.querySelector("#game-target");
+const eventGameSelect = document.querySelector("#event-game");
+const otherGameWrap = document.querySelector("#other-game-wrap");
+const otherGameInput = document.querySelector("#event-other-game");
 
 function saveAll() {
   localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(events));
   localStorage.setItem(STORAGE_KEYS.registrations, JSON.stringify(registrations));
-  localStorage.setItem(STORAGE_KEYS.scores, JSON.stringify(scores));
+  localStorage.setItem(STORAGE_KEYS.playerEmail, currentPlayerEmail);
 }
 
-function dateLabel(dateValue) {
+function dateLabel(dateValue, timeValue) {
   const date = new Date(`${dateValue}T12:00:00`);
   if (Number.isNaN(date.getTime())) return "DATE TBC";
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date).toUpperCase();
+  const dateText = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date).toUpperCase();
+  if (!timeValue) return dateText;
+  const time = new Date(`${dateValue}T${timeValue}`);
+  const timeText = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(time);
+  return `${dateText} · ${timeText}`;
 }
 
-function getRegistration(eventId) {
-  return registrations.find((registration) => registration.eventId === eventId);
+function getRegistration(eventId, email = currentPlayerEmail) {
+  return registrations.find((registration) => registration.eventId === eventId && registration.email === email);
 }
 
 function renderEvents() {
@@ -62,28 +63,26 @@ function renderEvents() {
   contestList.innerHTML = events.map((event) => {
     const registration = getRegistration(event.id);
     const action = registration
-      ? `<button class="button button-dark card-action" type="button" data-play="${event.id}">Play contest <span aria-hidden="true">→</span></button>`
+      ? '<button class="button button-dark card-action" type="button" disabled>You are registered</button>'
       : `<button class="button button-dark card-action" type="button" data-register="${event.id}">Join contest <span aria-hidden="true">→</span></button>`;
     return `<article class="contest-card">
-      <div class="card-top"><div class="card-date"><span>${dateLabel(event.date)}</span><span>OPEN ENTRY</span></div><h3>${escapeHTML(event.name)}</h3></div>
-      <div class="card-content"><div class="card-details"><span>GAME<strong>${escapeHTML(event.game)}</strong></span><span>PRIZE<strong>${escapeHTML(event.prize)}</strong></span><span>PLAYERS<strong>${registrations.filter((item) => item.eventId === event.id).length}</strong></span></div>${action}</div>
+      <div class="card-top"><div class="card-date"><span>${dateLabel(event.date, event.time)}</span><span>OPEN ENTRY</span></div><h3>${escapeHTML(event.name)}</h3></div>
+      <div class="card-content"><div class="card-details"><span>GAME<strong>${escapeHTML(event.game)}</strong></span><span>FORMAT<strong>${escapeHTML(event.mode || "Open format")}</strong></span><span>ENTRIES<strong>${registrations.filter((item) => item.eventId === event.id).length}</strong></span></div>${event.details ? `<p class="card-notes">${escapeHTML(event.details)}</p>` : ""}<div class="card-prize">PRIZE <strong>${escapeHTML(event.prize)}</strong></div>${action}</div>
     </article>`;
   }).join("");
   renderAdminEvents();
 }
 
-function renderScores() {
-  const scoreboard = document.querySelector("#scoreboard");
-  const rankedScores = [...scores].sort((a, b) => b.score - a.score || a.createdAt - b.createdAt).slice(0, 8);
-  scoreboard.innerHTML = rankedScores.length
-    ? rankedScores.map((entry, index) => `<div class="score-row"><span class="score-rank">${String(index + 1).padStart(2, "0")}</span><span class="score-name">${escapeHTML(entry.name)}<span class="score-game">${escapeHTML(entry.eventName)}</span></span><span class="score-points">${entry.score} HITS</span></div>`).join("")
-    : '<p class="score-empty">No scores yet. Register for a contest and claim the first spot.</p>';
-}
-
 function renderAdminEvents() {
   const list = document.querySelector("#admin-events");
   if (!list) return;
-  list.innerHTML = events.map((event) => `<div class="admin-event-row"><span>${escapeHTML(event.name)}<small>${dateLabel(event.date)} · ${escapeHTML(event.game)}</small></span><button class="delete-event" type="button" data-delete="${event.id}">Remove</button></div>`).join("");
+  list.innerHTML = events.length ? events.map((event) => {
+    const entrants = registrations.filter((registration) => registration.eventId === event.id);
+    const entrantRows = entrants.length
+      ? entrants.map((entrant) => `<li>${escapeHTML(entrant.name)} · ${escapeHTML(entrant.gamerTag)} · ${escapeHTML(entrant.email)}</li>`).join("")
+      : "<li>No entries yet.</li>";
+    return `<article class="admin-event-card"><div class="admin-event-row"><span>${escapeHTML(event.name)}<small>${dateLabel(event.date, event.time)} · ${escapeHTML(event.game)} · ${escapeHTML(event.mode || "Open format")}</small></span><button class="delete-event" type="button" data-delete="${escapeHTML(event.id)}">Remove</button></div><details class="admin-entry-list"><summary>View entrants (${entrants.length})</summary><ul>${entrantRows}</ul></details></article>`;
+  }).join("") : '<p class="score-empty">No contests added yet.</p>';
 }
 
 function escapeHTML(value) {
@@ -101,62 +100,9 @@ function openSignup(eventId) {
   document.querySelector("#player-name").focus();
 }
 
-function launchGame(eventId) {
-  activeEvent = events.find((event) => event.id === eventId);
-  const player = getRegistration(eventId);
-  if (!activeEvent || !player) return;
-  document.querySelector("#game-title").textContent = activeEvent.game;
-  gameSection.hidden = false;
-  document.querySelector("#game-intro").hidden = false;
-  document.querySelector("#game-result").hidden = true;
-  target.hidden = true;
-  document.querySelector("#game-time").textContent = "20";
-  document.querySelector("#game-score").textContent = "0";
-  gameSection.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function moveTarget() {
-  const board = document.querySelector("#game-board");
-  const bounds = board.getBoundingClientRect();
-  const padding = 72;
-  target.style.left = `${padding + Math.random() * Math.max(0, bounds.width - padding * 2)}px`;
-  target.style.top = `${75 + Math.random() * Math.max(0, bounds.height - 150)}px`;
-}
-
-function finishRound() {
-  clearInterval(gameTimer);
-  gameTimer = null;
-  target.hidden = true;
-  document.querySelector("#game-result").hidden = false;
-  document.querySelector("#result-score").textContent = `${currentScore} ${currentScore === 1 ? "hit" : "hits"}`;
-  document.querySelector("#result-copy").textContent = `Nice round, ${getRegistration(activeEvent.id).name}. Your score is on the board.`;
-  scores.push({ name: getRegistration(activeEvent.id).name, eventId: activeEvent.id, eventName: activeEvent.name, score: currentScore, createdAt: Date.now() });
-  saveAll();
-  renderScores();
-}
-
-function startRound() {
-  clearInterval(gameTimer);
-  currentScore = 0;
-  remainingTime = 20;
-  document.querySelector("#game-score").textContent = currentScore;
-  document.querySelector("#game-time").textContent = remainingTime;
-  document.querySelector("#game-intro").hidden = true;
-  document.querySelector("#game-result").hidden = true;
-  target.hidden = false;
-  moveTarget();
-  gameTimer = setInterval(() => {
-    remainingTime -= 1;
-    document.querySelector("#game-time").textContent = remainingTime;
-    if (remainingTime <= 0) finishRound();
-  }, 1000);
-}
-
 contestList.addEventListener("click", (event) => {
   const registerButton = event.target.closest("[data-register]");
-  const playButton = event.target.closest("[data-play]");
   if (registerButton) openSignup(registerButton.dataset.register);
-  if (playButton) launchGame(playButton.dataset.play);
 });
 
 document.querySelector("#signup-form").addEventListener("submit", (event) => {
@@ -164,17 +110,22 @@ document.querySelector("#signup-form").addEventListener("submit", (event) => {
   const formData = new FormData(event.currentTarget);
   const name = String(formData.get("name")).trim();
   const email = String(formData.get("email")).trim().toLowerCase();
-  if (!selectedEventId || !name || !email) return;
+  const gamerTag = String(formData.get("gamerTag")).trim();
+  if (!selectedEventId || !name || !email || !gamerTag) return;
+  if (!email.endsWith("@gmail.com")) {
+    document.querySelector("#signup-message").textContent = "Please use a Gmail address ending in @gmail.com.";
+    return;
+  }
   const existing = registrations.find((registration) => registration.eventId === selectedEventId && registration.email === email);
   if (existing) {
     document.querySelector("#signup-message").textContent = "That email is already registered for this contest.";
     return;
   }
-  registrations.push({ eventId: selectedEventId, name, email });
+  registrations.push({ eventId: selectedEventId, name, email, gamerTag });
+  currentPlayerEmail = email;
   saveAll();
   renderEvents();
   signupDialog.close();
-  launchGame(selectedEventId);
 });
 
 document.querySelector("#admin-open").addEventListener("click", () => {
@@ -207,17 +158,36 @@ document.querySelector("#event-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const formData = new FormData(form);
+  const selectedGame = String(formData.get("game"));
+  const otherGame = otherGameInput.value.trim();
+  if (selectedGame === "Other" && !otherGame) {
+    otherGameInput.focus();
+    return;
+  }
   events.push({
     id: `event-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
-    name: String(formData.get("name") || document.querySelector("#event-name").value).trim(),
-    game: document.querySelector("#event-game").value.trim(),
-    date: document.querySelector("#event-date").value,
-    prize: document.querySelector("#event-prize").value.trim()
+    name: String(formData.get("name")).trim(),
+    game: selectedGame === "Other" ? otherGame : selectedGame,
+    mode: String(formData.get("mode")).trim(),
+    date: String(formData.get("date")),
+    time: String(formData.get("time")),
+    prize: String(formData.get("prize")).trim(),
+    details: String(formData.get("details")).trim()
   });
   saveAll();
   renderEvents();
   form.reset();
+  updateOtherGameField();
 });
+
+function updateOtherGameField() {
+  const isOther = eventGameSelect.value === "Other";
+  otherGameWrap.hidden = !isOther;
+  otherGameInput.required = isOther;
+  if (!isOther) otherGameInput.value = "";
+}
+
+eventGameSelect.addEventListener("change", updateOtherGameField);
 
 document.querySelector("#admin-events").addEventListener("click", (event) => {
   const removeButton = event.target.closest("[data-delete]");
@@ -225,28 +195,13 @@ document.querySelector("#admin-events").addEventListener("click", (event) => {
   const eventId = removeButton.dataset.delete;
   events = events.filter((item) => item.id !== eventId);
   registrations = registrations.filter((item) => item.eventId !== eventId);
-  scores = scores.filter((item) => item.eventId !== eventId);
   saveAll();
   renderEvents();
-  renderScores();
-});
-
-document.querySelector("#start-game").addEventListener("click", startRound);
-document.querySelector("#play-again").addEventListener("click", startRound);
-target.addEventListener("click", () => {
-  currentScore += 1;
-  document.querySelector("#game-score").textContent = currentScore;
-  moveTarget();
-});
-document.querySelector("#close-game").addEventListener("click", () => {
-  clearInterval(gameTimer);
-  gameTimer = null;
-  gameSection.hidden = true;
 });
 
 document.querySelectorAll("[data-close]").forEach((button) => {
   button.addEventListener("click", () => document.querySelector(`#${button.dataset.close}`).close());
 });
 
+updateOtherGameField();
 renderEvents();
-renderScores();
